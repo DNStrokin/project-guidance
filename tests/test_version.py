@@ -44,6 +44,15 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
         self.assertEqual(json.loads(proc.stdout)["status"], "error")
 
+    def test_upgrade_from_first_version_uses_real_history(self):
+        self.mark("1.0.0")
+        before = self.doc.read_bytes()
+        result = inspect([self.doc], ROOT)
+        self.assertEqual(result["status"], "upgrade")
+        self.assertEqual(result["pending"][0], "1.1.0")
+        self.assertEqual(result["pending"][-1], result["target"])
+        self.assertEqual(self.doc.read_bytes(), before)
+
     def test_unversioned(self):
         self.assertEqual(self.check()["status"], "unversioned")
         self.assertEqual(self.check()["pending"], ["1.0.0", "1.2.0", "1.10.0"])
