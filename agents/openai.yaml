@@ -1,4 +1,4 @@
 interface:
   display_name: "Инструкции проекта"
-  short_description: "Обновление инструкций и документации проекта"
+  short_description: "Инструкции, документация и дизайн интерфейса"
   default_prompt: "$project-guidance full без правок"

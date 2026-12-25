@@ -53,6 +53,16 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(result["pending"][-1], result["target"])
         self.assertEqual(self.doc.read_bytes(), before)
 
+    def test_design_rules_survive_version_check(self):
+        self.doc.write_text("Read DESIGN.md and frontend-design.\n", encoding="utf-8")
+        self.mark("1.1.0")
+        before = self.doc.read_bytes()
+        result = inspect([self.doc], ROOT)
+        self.assertEqual(result["status"], "upgrade")
+        self.assertEqual(result["pending"][0], "1.2.0")
+        self.assertEqual(self.doc.read_bytes(), before)
+        self.assertEqual(list(self.root.glob("*.md")), [self.doc])
+
     def test_unversioned(self):
         self.assertEqual(self.check()["status"], "unversioned")
         self.assertEqual(self.check()["pending"], ["1.0.0", "1.2.0", "1.10.0"])
